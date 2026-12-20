@@ -1,4 +1,4 @@
-// ignore_for_file: deprecated_member_use
+﻿// ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -7,7 +7,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
-  runApp(const TcuGatherApp());
+  runApp(const GatherApp());
 }
 
 // Global one-time notification flag (persists across account switches)
@@ -23,7 +23,7 @@ class UserAccount {
   String password;
   String fullName;
   String college; // 'CICT', 'CBA', 'CET', 'CAS', 'University-Wide'
-  bool isVerified; // True if attended TCU Orientation AND orientation has ended
+  bool isVerified; // True if attended Campus Orientation AND orientation has ended
   List<OrgMembership> orgMemberships;
 
   UserAccount({
@@ -142,17 +142,17 @@ class CampusAnnouncement {
 }
 
 // -------------------------------------------------------------
-// ROOT APPLICATION (MAROON & GOLD THEME)
+// ROOT APPLICATION (UNIVERSITY BLUE & CYAN THEME)
 // -------------------------------------------------------------
 
-class TcuGatherApp extends StatefulWidget {
-  const TcuGatherApp({super.key});
+class GatherApp extends StatefulWidget {
+  const GatherApp({super.key});
 
   @override
-  State<TcuGatherApp> createState() => _TcuGatherAppState();
+  State<GatherApp> createState() => _GatherAppState();
 }
 
-class _TcuGatherAppState extends State<TcuGatherApp> {
+class _GatherAppState extends State<GatherApp> {
   late List<UserAccount> _users;
   UserAccount? _currentUser;
   late List<CampusAnnouncement> _announcements;
@@ -168,275 +168,10 @@ class _TcuGatherAppState extends State<TcuGatherApp> {
   }
 
   void _initializeData() {
-    // Default reusable question templates
-    _savedTemplates = [
-      QuestionSetTemplate(
-        id: 'tpl-academic',
-        name: 'TCU Academic Seminar / Summit',
-        questions: [
-          FormQuestion(
-            title: 'Overall satisfaction with this academic seminar',
-            type: 'linear_scale',
-          ),
-          FormQuestion(
-            title: 'Relevance of topics to your academic studies',
-            type: 'multiple_choice',
-            options: ['Highly Relevant & Informative', 'Moderately Relevant', 'Slightly Relevant', 'Not Relevant'],
-          ),
-          FormQuestion(
-            title: 'Speaker delivery and mastery of subject matter',
-            type: 'multiple_choice',
-            options: ['Exceeded Expectations', 'Met Expectations', 'Needs Improvement'],
-          ),
-          FormQuestion(
-            title: 'Key takeaways and recommendations for future seminars',
-            type: 'paragraph',
-          ),
-        ],
-      ),
-      QuestionSetTemplate(
-        id: 'tpl-workshop',
-        name: 'Hands-on Technical Workshop',
-        questions: [
-          FormQuestion(
-            title: 'Practical learning and technical depth of the workshop',
-            type: 'linear_scale',
-          ),
-          FormQuestion(
-            title: 'Sufficiency of coding exercises and live demonstrations',
-            type: 'multiple_choice',
-            options: ['Very Sufficient', 'Just Right', 'Needed More Hands-on'],
-          ),
-          FormQuestion(
-            title: 'What software tools or frameworks should we explore next?',
-            type: 'paragraph',
-          ),
-        ],
-      ),
-      QuestionSetTemplate(
-        id: 'tpl-forum',
-        name: 'Campus Consultative Assembly / Forum',
-        questions: [
-          FormQuestion(
-            title: 'Overall rating of the consultative assembly',
-            type: 'linear_scale',
-          ),
-          FormQuestion(
-            title: 'Were student concerns and questions adequately addressed?',
-            type: 'multiple_choice',
-            options: ['Fully Addressed', 'Partially Addressed', 'Not Addressed'],
-          ),
-          FormQuestion(
-            title: 'Additional questions or requests for student council officers',
-            type: 'paragraph',
-          ),
-        ],
-      ),
-    ];
-
-    _users = [
-      // 1. Unverified Freshman (CICT)
-      UserAccount(
-        username: 'unverified',
-        studentNumber: '2026-00001-TG-0',
-        password: '123',
-        fullName: 'Paul Samuel Del Valle',
-        college: 'CICT',
-        isVerified: false,
-        orgMemberships: [],
-      ),
-
-      // 2. Verified Student from CBA
-      UserAccount(
-        username: 'cba',
-        studentNumber: '2024-20114-TG-0',
-        password: '123',
-        fullName: 'Christian Dale Santos',
-        college: 'CBA',
-        isVerified: true,
-        orgMemberships: [
-          OrgMembership(
-            orgId: 'jfinex',
-            orgName: 'Junior Financial Executives (JFINEX - CBA)',
-            collegeAffiliation: 'CBA',
-            role: 'Member',
-          ),
-        ],
-      ),
-
-      // 3. Multi-Org Officer (CICT + SSC + GDSC)
-      UserAccount(
-        username: 'cict',
-        studentNumber: '2023-10291-TG-0',
-        password: '123',
-        fullName: 'Justine Mendoza (Multi-Org Officer)',
-        college: 'CICT',
-        isVerified: true,
-        orgMemberships: [
-          OrgMembership(
-            orgId: 'cict_sc',
-            orgName: 'Computer Studies Student Council (CICT)',
-            collegeAffiliation: 'CICT',
-            role: 'Officer',
-          ),
-          OrgMembership(
-            orgId: 'ssc',
-            orgName: 'Supreme Student Council (Mother Org)',
-            collegeAffiliation: 'University-Wide',
-            role: 'Officer',
-          ),
-          OrgMembership(
-            orgId: 'gdsc',
-            orgName: 'Google Developer Student Clubs - TCU',
-            collegeAffiliation: 'CICT',
-            role: 'President',
-          ),
-        ],
-      ),
-
-      // 4. CET Engineering Officer
-      UserAccount(
-        username: 'cet',
-        studentNumber: '2023-40182-TG-0',
-        password: '123',
-        fullName: 'Engr. Student Officer (CET)',
-        college: 'CET',
-        isVerified: true,
-        orgMemberships: [
-          OrgMembership(
-            orgId: 'aces',
-            orgName: 'Association of Civil & Electrical Engineering (ACES)',
-            collegeAffiliation: 'CET',
-            role: 'Officer',
-          ),
-        ],
-      ),
-
-      // 5. SSC Mother Org President
-      UserAccount(
-        username: 'ssc',
-        studentNumber: '2022-10001-TG-0',
-        password: '123',
-        fullName: 'Rowell Joshua B. Endriga (SSC President)',
-        college: 'University-Wide',
-        isVerified: true,
-        orgMemberships: [
-          OrgMembership(
-            orgId: 'ssc',
-            orgName: 'Supreme Student Council (Mother Org)',
-            collegeAffiliation: 'University-Wide',
-            role: 'President',
-          ),
-          OrgMembership(
-            orgId: 'cso',
-            orgName: 'Council of Student Organizations (CSO)',
-            collegeAffiliation: 'University-Wide',
-            role: 'President',
-          ),
-        ],
-      ),
-    ];
-
-    // Seeded check-in: Tech Summit check-in recorded for verified demo accounts
-    _checkedInEventIds.add('ev-tech-summit');
-
-    _announcements = [
-      CampusAnnouncement(
-        id: 'ev-orientation',
-        title: 'TCU Grand Student Orientation 2026',
-        description:
-            'Mandatory university orientation for new freshmen and transferees. Students must check in at the venue. Your account is officially verified once the orientation event concludes.',
-        orgId: 'ssc',
-        orgName: 'Supreme Student Council (Mother Org)',
-        targetAudience: 'All',
-        venue: 'TCU Main Auditorium',
-        dateTime: 'November 10, 2026 | 8:30 AM',
-        bannerCategory: 'orientation',
-        isEvent: true,
-        isOrientation: true,
-        isEnded: false,
-        isApproved: true,
-        approvalStatus: 'Cleared by Mother Org',
-        evaluationQuestions: _savedTemplates[0].questions.map((q) => q.clone()).toList(),
-        attendeesCount: 320,
-        averageRating: 4.9,
-        recordedResponses: [
-          {'rating': 5, 'relevance': 'Highly Relevant & Informative', 'feedback': 'Great overview of campus policies.'},
-        ],
-        attendeeFeedbackList: [
-          'The campus orientation was very clear and informative!',
-          'Glad to learn about our department facilities and student services.',
-          'Sound system in the balcony could be louder, but overall great experience.',
-        ],
-      ),
-      CampusAnnouncement(
-        id: 'ev-tech-summit',
-        title: 'CICT Tech Summit & Coding Fair',
-        description:
-            'Annual innovation and software exhibition organized by CICT. Open to all Computer Science and IT majors, featuring expert keynotes, software demos, and project competitions.',
-        orgId: 'cict_sc',
-        orgName: 'Computer Studies Student Council (CICT)',
-        targetAudience: 'CICT',
-        venue: 'Main AVR (4th Floor)',
-        dateTime: 'November 14, 2026 | 9:00 AM – 3:00 PM',
-        bannerCategory: 'tech',
-        isEvent: true,
-        isEnded: true,
-        isApproved: true,
-        approvalStatus: 'Cleared by Mother Org',
-        evaluationQuestions: _savedTemplates[1].questions.map((q) => q.clone()).toList(),
-        attendeesCount: 142,
-        averageRating: 4.8,
-        recordedResponses: [
-          {'rating': 5, 'relevance': 'Very Sufficient', 'feedback': 'Loved the live coding and tech demos.'},
-        ],
-        attendeeFeedbackList: [
-          'Great industry speakers and live Flutter code walk-throughs!',
-          'Hope there are more workshops on AI integration next semester.',
-          'Well organized registration and badge system.',
-        ],
-      ),
-      CampusAnnouncement(
-        id: 'ev-cba-summit',
-        title: 'CBA Technopreneurship & Business Pitch',
-        description:
-            'Annual entrepreneurship conference for College of Business Administration students, featuring start-up founders, financial modeling workshops, and student venture competitions.',
-        orgId: 'jfinex',
-        orgName: 'Junior Financial Executives (JFINEX - CBA)',
-        targetAudience: 'CBA',
-        venue: 'TCU Mini-Theater',
-        dateTime: 'November 16, 2026 | 10:00 AM',
-        bannerCategory: 'business',
-        isEvent: true,
-        isEnded: false,
-        isApproved: true,
-        approvalStatus: 'Cleared by Mother Org',
-        evaluationQuestions: _savedTemplates[0].questions.map((q) => q.clone()).toList(),
-        attendeesCount: 98,
-        averageRating: 4.9,
-        recordedResponses: [
-          {'rating': 5, 'relevance': 'Highly Relevant & Informative', 'feedback': 'Inspiring founder presentations.'},
-        ],
-        attendeeFeedbackList: [
-          'Very relevant insights for young business majors.',
-        ],
-      ),
-      CampusAnnouncement(
-        id: 'ann-general-advisory',
-        title: 'Midterm Campus Clearance Advisory',
-        description:
-            'General advisory from the Supreme Student Council. All student organizations and class representatives must submit mid-term activity reports prior to the clearance window.',
-        orgId: 'ssc',
-        orgName: 'Supreme Student Council (Mother Org)',
-        targetAudience: 'All',
-        venue: '',
-        dateTime: '',
-        bannerCategory: 'assembly',
-        isEvent: false, // Normal Announcement
-        isApproved: true,
-        approvalStatus: 'Cleared by Mother Org',
-      ),
-    ];
+    // Clean initial state (no pre-populated sample data)
+    _savedTemplates = [];
+    _users = [];
+    _announcements = [];
   }
 
   void _login(UserAccount user) {
@@ -517,11 +252,11 @@ class _TcuGatherAppState extends State<TcuGatherApp> {
 
   @override
   Widget build(BuildContext context) {
-    const maroonColor = Color(0xFF7A0C16);
-    const goldColor = Color(0xFFD4AF37);
+    const maroonColor = Color(0xFF1D4ED8);
+    const goldColor = Color(0xFF06B6D4);
 
     return MaterialApp(
-      title: 'TCU: GATHER',
+      title: 'GATHER',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
@@ -598,13 +333,14 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _usernameController = TextEditingController();
-  final _passwordController = TextEditingController(text: '123');
+  final _passwordController = TextEditingController();
   bool _isRegistering = false;
 
   final _regNameController = TextEditingController();
   final _regNumberController = TextEditingController();
-  final _regPasswordController = TextEditingController(text: '123');
+  final _regPasswordController = TextEditingController();
   String _regCollege = 'CICT';
+  String _regRole = 'Student';
 
   void _submitLogin() {
     final input = _usernameController.text.trim().toLowerCase();
@@ -631,8 +367,8 @@ class _LoginScreenState extends State<LoginScreen> {
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Invalid credentials! Try: unverified, cba, cict, cet, or ssc (Password: 123)'),
-          backgroundColor: Color(0xFF7A0C16),
+          content: Text('Invalid credentials. Please sign in with a registered account or create a new one.'),
+          backgroundColor: Color(0xFF1D4ED8),
         ),
       );
     }
@@ -650,14 +386,35 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
 
+    final memberships = <OrgMembership>[];
+    if (_regRole == 'Officer') {
+      memberships.add(
+        OrgMembership(
+          orgId: '${_regCollege.toLowerCase()}_sc',
+          orgName: '$_regCollege Student Organization',
+          collegeAffiliation: _regCollege,
+          role: 'Officer',
+        ),
+      );
+    } else if (_regRole == 'Admin') {
+      memberships.add(
+        OrgMembership(
+          orgId: 'ssc',
+          orgName: 'Supreme Student Council (Mother Org)',
+          collegeAffiliation: 'University-Wide',
+          role: 'President',
+        ),
+      );
+    }
+
     final newUser = UserAccount(
       username: num.toLowerCase(),
       studentNumber: num,
       password: pass,
       fullName: name,
-      college: _regCollege,
-      isVerified: false,
-      orgMemberships: [],
+      college: _regRole == 'Admin' ? 'University-Wide' : _regCollege,
+      isVerified: _regRole != 'Student',
+      orgMemberships: memberships,
     );
 
     widget.onRegister(newUser);
@@ -665,11 +422,11 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    const maroonColor = Color(0xFF7A0C16);
-    const goldColor = Color(0xFFD4AF37);
+    const primaryColor = Color(0xFF1D4ED8);
+    const accentColor = Color(0xFF06B6D4);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F5F5),
+      backgroundColor: const Color(0xFFF4F8FC),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -680,12 +437,12 @@ class _LoginScreenState extends State<LoginScreen> {
                 Container(
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
-                    color: maroonColor,
+                    color: primaryColor,
                     shape: BoxShape.circle,
-                    border: Border.all(color: goldColor, width: 3),
+                    border: Border.all(color: accentColor, width: 3),
                     boxShadow: [
                       BoxShadow(
-                        color: maroonColor.withValues(alpha: 0.3),
+                        color: primaryColor.withValues(alpha: 0.28),
                         blurRadius: 12,
                         spreadRadius: 2,
                       ),
@@ -695,16 +452,16 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: 14),
                 const Text(
-                  'TCU: GATHER',
+                  'GATHER',
                   style: TextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.bold,
-                    color: maroonColor,
-                    letterSpacing: 1.5,
+                    color: primaryColor,
+                    letterSpacing: 1.8,
                   ),
                 ),
                 const Text(
-                  'Taguig City University • Campus Attendance & Hub',
+                  'Campus Attendance & Events Hub',
                   style: TextStyle(fontSize: 12.5, color: Colors.black54, fontWeight: FontWeight.w500),
                 ),
                 const SizedBox(height: 22),
@@ -718,49 +475,11 @@ class _LoginScreenState extends State<LoginScreen> {
                     child: _isRegistering ? _buildRegisterForm() : _buildLoginForm(),
                   ),
                 ),
-                const SizedBox(height: 18),
-
-                if (!_isRegistering) ...[
-                  const Text(
-                    '1-Tap Role Selector (Password: 123):',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: maroonColor),
-                  ),
-                  const SizedBox(height: 10),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    alignment: WrapAlignment.center,
-                    children: [
-                      _buildQuickChip('unverified', 'Freshman (Unverified)', Icons.person_outline, Colors.red.shade800),
-                      _buildQuickChip('cba', 'CBA Student', Icons.business, maroonColor),
-                      _buildQuickChip('cict', 'CICT (Multi-Org Officer)', Icons.developer_mode, maroonColor),
-                      _buildQuickChip('cet', 'CET Officer', Icons.engineering, maroonColor),
-                      _buildQuickChip('ssc', 'SSC Mother Org President', Icons.military_tech, goldColor, textColor: Colors.black87),
-                    ],
-                  ),
-                ],
               ],
             ),
           ),
         ),
       ),
-    );
-  }
-
-  Widget _buildQuickChip(String username, String label, IconData icon, Color color, {Color textColor = Colors.white}) {
-    final user = widget.users.firstWhere((u) => u.username == username);
-    return ActionChip(
-      elevation: 1,
-      backgroundColor: color,
-      avatar: Icon(icon, size: 16, color: textColor),
-      label: Text(
-        label,
-        style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: textColor),
-      ),
-      onPressed: () {
-        _usernameController.text = username;
-        widget.onLogin(user);
-      },
     );
   }
 
@@ -770,11 +489,11 @@ class _LoginScreenState extends State<LoginScreen> {
       children: [
         const Text(
           'Student / Officer Sign In',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF7A0C16)),
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF1D4ED8)),
         ),
         const SizedBox(height: 6),
         const Text(
-          'Use shortcut (unverified, cba, cict, cet, ssc) or student number.',
+          'Sign in with your registered student number and password.',
           style: TextStyle(fontSize: 11, color: Colors.grey),
         ),
         const SizedBox(height: 14),
@@ -782,8 +501,8 @@ class _LoginScreenState extends State<LoginScreen> {
           controller: _usernameController,
           decoration: const InputDecoration(
             labelText: 'Username or Student Number',
-            hintText: 'e.g. cict, cba, or 2024-10842-TG-0',
-            prefixIcon: Icon(Icons.person, color: Color(0xFF7A0C16)),
+            hintText: 'e.g. 2026-00001',
+            prefixIcon: Icon(Icons.person, color: Color(0xFF1D4ED8)),
             border: OutlineInputBorder(),
           ),
         ),
@@ -793,15 +512,14 @@ class _LoginScreenState extends State<LoginScreen> {
           obscureText: true,
           decoration: const InputDecoration(
             labelText: 'Password',
-            hintText: '123',
-            prefixIcon: Icon(Icons.lock, color: Color(0xFF7A0C16)),
+            prefixIcon: Icon(Icons.lock, color: Color(0xFF1D4ED8)),
             border: OutlineInputBorder(),
           ),
         ),
         const SizedBox(height: 16),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF7A0C16),
+            backgroundColor: const Color(0xFF1D4ED8),
             foregroundColor: Colors.white,
             padding: const EdgeInsets.symmetric(vertical: 14),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -813,8 +531,8 @@ class _LoginScreenState extends State<LoginScreen> {
         TextButton(
           onPressed: () => setState(() => _isRegistering = true),
           child: const Text(
-            "New Student? Register here",
-            style: TextStyle(color: Color(0xFF7A0C16), fontWeight: FontWeight.w600),
+            "New User? Register here",
+            style: TextStyle(color: Color(0xFF1D4ED8), fontWeight: FontWeight.w600),
           ),
         ),
       ],
@@ -826,19 +544,19 @@ class _LoginScreenState extends State<LoginScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const Text(
-          'Student Registration',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF7A0C16)),
+          'Account Registration',
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF1D4ED8)),
         ),
         const SizedBox(height: 6),
         Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: Colors.amber.shade50,
+            color: const Color(0xFFECFEFF),
             borderRadius: BorderRadius.circular(6),
-            border: Border.all(color: const Color(0xFFD4AF37)),
+            border: Border.all(color: const Color(0xFF06B6D4)),
           ),
           child: const Text(
-            'Notice: New accounts are tagged Unverified. You must attend the TCU Student Orientation and the event must conclude to unlock your department access.',
+            'New student accounts start as Unverified until Campus Student Orientation attendance is completed.',
             style: TextStyle(fontSize: 11, color: Colors.black87),
           ),
         ),
@@ -852,25 +570,40 @@ class _LoginScreenState extends State<LoginScreen> {
           controller: _regNumberController,
           decoration: const InputDecoration(
             labelText: 'Student Number (also your username)',
-            hintText: 'e.g. 2026-88888-TG-0',
+            hintText: 'e.g. 2026-00001',
             border: OutlineInputBorder(),
           ),
         ),
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
-          initialValue: _regCollege,
-          decoration: const InputDecoration(labelText: 'College Department', border: OutlineInputBorder()),
+          initialValue: _regRole,
+          decoration: const InputDecoration(labelText: 'Account Role', border: OutlineInputBorder()),
           items: const [
-            DropdownMenuItem(value: 'CICT', child: Text('CICT (Computer Studies)')),
-            DropdownMenuItem(value: 'CBA', child: Text('CBA (Business Administration)')),
-            DropdownMenuItem(value: 'CET', child: Text('CET (Engineering & Tech)')),
-            DropdownMenuItem(value: 'CAS', child: Text('CAS (Arts & Sciences)')),
+            DropdownMenuItem(value: 'Student', child: Text('Student')),
+            DropdownMenuItem(value: 'Officer', child: Text('Organization Officer')),
+            DropdownMenuItem(value: 'Admin', child: Text('Student Council Admin')),
           ],
           onChanged: (val) {
-            if (val != null) setState(() => _regCollege = val);
+            if (val != null) setState(() => _regRole = val);
           },
         ),
         const SizedBox(height: 10),
+        if (_regRole != 'Admin') ...[
+          DropdownButtonFormField<String>(
+            initialValue: _regCollege,
+            decoration: const InputDecoration(labelText: 'College Department', border: OutlineInputBorder()),
+            items: const [
+              DropdownMenuItem(value: 'CICT', child: Text('CICT (Computer Studies)')),
+              DropdownMenuItem(value: 'CBA', child: Text('CBA (Business Administration)')),
+              DropdownMenuItem(value: 'CET', child: Text('CET (Engineering & Tech)')),
+              DropdownMenuItem(value: 'CAS', child: Text('CAS (Arts & Sciences)')),
+            ],
+            onChanged: (val) {
+              if (val != null) setState(() => _regCollege = val);
+            },
+          ),
+          const SizedBox(height: 10),
+        ],
         TextField(
           controller: _regPasswordController,
           obscureText: true,
@@ -879,16 +612,16 @@ class _LoginScreenState extends State<LoginScreen> {
         const SizedBox(height: 16),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF7A0C16),
+            backgroundColor: const Color(0xFF1D4ED8),
             foregroundColor: Colors.white,
             padding: const EdgeInsets.symmetric(vertical: 14),
           ),
           onPressed: _submitRegister,
-          child: const Text('Create Unverified Account', style: TextStyle(fontWeight: FontWeight.bold)),
+          child: const Text('Create Account', style: TextStyle(fontWeight: FontWeight.bold)),
         ),
         TextButton(
           onPressed: () => setState(() => _isRegistering = false),
-          child: const Text('Back to Sign In', style: TextStyle(color: Color(0xFF7A0C16))),
+          child: const Text('Back to Sign In', style: TextStyle(color: Color(0xFF1D4ED8))),
         ),
       ],
     );
@@ -962,18 +695,18 @@ class _MainAppShellState extends State<MainAppShell> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Row(
           children: [
-            Icon(Icons.notifications_active, color: Color(0xFF7A0C16), size: 26),
+            Icon(Icons.notifications_active, color: Color(0xFF1D4ED8), size: 26),
             SizedBox(width: 10),
             Expanded(
               child: Text(
                 'Allow Notifications',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF7A0C16)),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF1D4ED8)),
               ),
             ),
           ],
         ),
         content: const Text(
-          'Allow TCU: GATHER to send you notifications on this device?\n\nYou will receive timely updates for upcoming college events, urgent student notices, and post-event survey clearances.',
+          'Allow GATHER to send you notifications on this device?\n\nYou will receive timely updates for upcoming college events, urgent student notices, and post-event survey clearances.',
           style: TextStyle(fontSize: 13, height: 1.4),
         ),
         actions: [
@@ -983,15 +716,15 @@ class _MainAppShellState extends State<MainAppShell> {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF7A0C16),
+              backgroundColor: const Color(0xFF1D4ED8),
               foregroundColor: Colors.white,
             ),
             onPressed: () {
               Navigator.pop(ctx);
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
-                  content: Text('Notifications enabled for TCU: GATHER.'),
-                  backgroundColor: Color(0xFF7A0C16),
+                  content: Text('Notifications enabled for GATHER.'),
+                  backgroundColor: Color(0xFF1D4ED8),
                 ),
               );
             },
@@ -1035,8 +768,8 @@ class _MainAppShellState extends State<MainAppShell> {
   }
 
   void _openNotificationCenter() {
-    const maroonColor = Color(0xFF7A0C16);
-    const goldColor = Color(0xFFD4AF37);
+    const maroonColor = Color(0xFF1D4ED8);
+    const goldColor = Color(0xFF06B6D4);
     final pendingEvals = _getPendingEvaluations();
     final upcomingEvents = _getUpcomingEvents();
 
@@ -1165,7 +898,7 @@ class _MainAppShellState extends State<MainAppShell> {
                                 style: const TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.bold,
-                                  color: Color(0xFF7A0C16),
+                                  color: Color(0xFF1D4ED8),
                                 ),
                               ),
                               const SizedBox(height: 4),
@@ -1207,7 +940,7 @@ class _MainAppShellState extends State<MainAppShell> {
                       const Icon(Icons.event_available_outlined, size: 18, color: maroonColor),
                       const SizedBox(width: 8),
                       Text(
-                        'Upcoming Events for ${widget.user.college} & TCU',
+                        'Upcoming Events for ${widget.user.college} & Campus',
                         style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: maroonColor),
                       ),
                     ],
@@ -1252,7 +985,7 @@ class _MainAppShellState extends State<MainAppShell> {
 
   @override
   Widget build(BuildContext context) {
-    const maroonColor = Color(0xFF7A0C16);
+    const maroonColor = Color(0xFF1D4ED8);
     final pendingEvals = _getPendingEvaluations();
 
     final screens = [
@@ -1268,7 +1001,7 @@ class _MainAppShellState extends State<MainAppShell> {
             Container(
               padding: const EdgeInsets.all(5),
               decoration: BoxDecoration(
-                color: const Color(0xFFD4AF37),
+                color: const Color(0xFF06B6D4),
                 borderRadius: BorderRadius.circular(6),
               ),
               child: const Icon(Icons.school, color: maroonColor, size: 20),
@@ -1278,7 +1011,7 @@ class _MainAppShellState extends State<MainAppShell> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'TCU: GATHER',
+                  'GATHER',
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
                 ),
                 Text(
@@ -1305,7 +1038,7 @@ class _MainAppShellState extends State<MainAppShell> {
                     child: Container(
                       padding: const EdgeInsets.all(4),
                       decoration: const BoxDecoration(
-                        color: Color(0xFFD4AF37),
+                        color: Color(0xFF06B6D4),
                         shape: BoxShape.circle,
                       ),
                       child: Text(
@@ -1355,7 +1088,7 @@ class _MainAppShellState extends State<MainAppShell> {
   // -----------------------------------------------------------
 
   Widget _buildHomeNewsfeedTab() {
-    const maroonColor = Color(0xFF7A0C16);
+    const maroonColor = Color(0xFF1D4ED8);
     final orientationAnn = widget.announcements.firstWhere((a) => a.isOrientation);
     final hasCheckedInOrientation = widget.checkedInEventIds.contains(orientationAnn.id);
 
@@ -1404,7 +1137,7 @@ class _MainAppShellState extends State<MainAppShell> {
                   const SizedBox(height: 6),
                   if (!hasCheckedInOrientation) ...[
                     Text(
-                      'Welcome, ${widget.user.fullName}! To verify your account, you must attend the TCU Student Orientation and check in with your QR code. (Your account will be verified once the orientation event concludes).',
+                      'Welcome, ${widget.user.fullName}! To verify your account, you must attend the Campus Student Orientation and check in with your QR code. (Your account will be verified once the orientation event concludes).',
                       style: const TextStyle(fontSize: 12, color: Colors.black87),
                     ),
                     const SizedBox(height: 10),
@@ -1419,7 +1152,7 @@ class _MainAppShellState extends State<MainAppShell> {
                     ),
                   ] else if (!orientationAnn.isEnded) ...[
                     Text(
-                      'Attendance Recorded for TCU Student Orientation! Your account will be verified as soon as the orientation event concludes.',
+                      'Attendance Recorded for Campus Student Orientation! Your account will be verified as soon as the orientation event concludes.',
                       style: const TextStyle(fontSize: 12, color: Colors.black87, fontWeight: FontWeight.w500),
                     ),
                     const SizedBox(height: 8),
@@ -1495,7 +1228,7 @@ class _MainAppShellState extends State<MainAppShell> {
   // 5. Below that: Location
   // ----------------------------------------------------------------------
   Widget _buildAnnouncementCard(CampusAnnouncement ann) {
-    const maroonColor = Color(0xFF7A0C16);
+    const maroonColor = Color(0xFF1D4ED8);
 
     return Card(
       margin: const EdgeInsets.only(bottom: 18),
@@ -1581,7 +1314,7 @@ class _MainAppShellState extends State<MainAppShell> {
 
     switch (ann.bannerCategory) {
       case 'orientation':
-        gradientColors = const [Color(0xFF7A0C16), Color(0xFF420409)];
+        gradientColors = const [Color(0xFF1D4ED8), Color(0xFF420409)];
         visualIcon = Icons.school;
         break;
       case 'tech':
@@ -1625,7 +1358,7 @@ class _MainAppShellState extends State<MainAppShell> {
 
   // MODAL WHEN CARD IS CLICKED (FULL SCREEN SLIDING BOTTOM SHEET)
   void _openFullEventDetails(CampusAnnouncement ann) {
-    const maroonColor = Color(0xFF7A0C16);
+    const maroonColor = Color(0xFF1D4ED8);
 
     showModalBottomSheet(
       context: context,
@@ -1730,8 +1463,8 @@ class _MainAppShellState extends State<MainAppShell> {
   // -----------------------------------------------------------
 
   Widget _buildQrScannerTab() {
-    const maroonColor = Color(0xFF7A0C16);
-    const goldColor = Color(0xFFD4AF37);
+    const maroonColor = Color(0xFF1D4ED8);
+    const goldColor = Color(0xFF06B6D4);
 
     return Padding(
       padding: const EdgeInsets.all(16.0),
@@ -1821,10 +1554,22 @@ class _MainAppShellState extends State<MainAppShell> {
   }
 
   void _handleScanSuccess() {
-    const maroonColor = Color(0xFF7A0C16);
+    const primaryColor = Color(0xFF1D4ED8);
+    final events = widget.announcements.where((a) => a.isEvent && a.isApproved).toList();
+    if (events.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('No active campus events available for check-in yet.'),
+          backgroundColor: primaryColor,
+        ),
+      );
+      setState(() => _navIndex = 0);
+      return;
+    }
 
     if (!widget.user.isVerified) {
-      widget.onCheckIn('ev-orientation');
+      final orient = events.firstWhere((e) => e.isOrientation, orElse: () => events.first);
+      widget.onCheckIn(orient.id);
       showDialog(
         context: context,
         builder: (ctx) => AlertDialog(
@@ -1836,12 +1581,12 @@ class _MainAppShellState extends State<MainAppShell> {
             ],
           ),
           content: Text(
-            'Attendance recorded for ${widget.user.fullName}!\n\nAs required by TCU policy, your account will become fully verified once the Student Orientation concludes.',
+            'Attendance recorded for ${widget.user.fullName}!\n\nAs required by campus policy, your account will become fully verified once the Student Orientation concludes.',
           ),
           actions: [
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: maroonColor,
+                backgroundColor: primaryColor,
                 foregroundColor: Colors.white,
               ),
               onPressed: () {
@@ -1854,11 +1599,11 @@ class _MainAppShellState extends State<MainAppShell> {
         ),
       );
     } else {
-      widget.onCheckIn('ev-tech-summit');
+      widget.onCheckIn(events.first.id);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Attendance recorded! Post-event survey unlocked in Notifications.'),
-          backgroundColor: maroonColor,
+          backgroundColor: primaryColor,
         ),
       );
       setState(() => _navIndex = 0);
@@ -1870,7 +1615,7 @@ class _MainAppShellState extends State<MainAppShell> {
   // -----------------------------------------------------------
 
   Widget _buildMoreAccountTab() {
-    const maroonColor = Color(0xFF7A0C16);
+    const maroonColor = Color(0xFF1D4ED8);
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16.0),
@@ -1980,13 +1725,13 @@ class _MainAppShellState extends State<MainAppShell> {
                 const Divider(height: 1),
                 ListTile(
                   leading: const Icon(Icons.info_outline, color: maroonColor),
-                  title: const Text('About TCU: GATHER', style: TextStyle(fontSize: 13)),
-                  subtitle: const Text('v1.0 • Taguig City University', style: TextStyle(fontSize: 11)),
+                  title: const Text('About GATHER', style: TextStyle(fontSize: 13)),
+                  subtitle: const Text('v1.0 • GATHER Campus', style: TextStyle(fontSize: 11)),
                   trailing: const Icon(Icons.arrow_forward_ios, size: 14),
                   onTap: () {
                     showAboutDialog(
                       context: context,
-                      applicationName: 'TCU: GATHER',
+                      applicationName: 'GATHER',
                       applicationVersion: '1.0.0',
                       applicationLegalese: 'General Attendance, Tracking, and Hub for Event Reporting',
                     );
@@ -2007,7 +1752,7 @@ class _MainAppShellState extends State<MainAppShell> {
   }
 
   Widget _buildOrgCard(OrgMembership m) {
-    const maroonColor = Color(0xFF7A0C16);
+    const maroonColor = Color(0xFF1D4ED8);
 
     return Card(
       elevation: 2,
@@ -2097,8 +1842,8 @@ class OrgWorkspaceScreen extends StatefulWidget {
 class _OrgWorkspaceScreenState extends State<OrgWorkspaceScreen> {
   @override
   Widget build(BuildContext context) {
-    const maroonColor = Color(0xFF7A0C16);
-    const goldColor = Color(0xFFD4AF37);
+    const maroonColor = Color(0xFF1D4ED8);
+    const goldColor = Color(0xFF06B6D4);
 
     return Scaffold(
       appBar: AppBar(
@@ -2235,7 +1980,7 @@ class _OrgWorkspaceScreenState extends State<OrgWorkspaceScreen> {
 
   // Officer Modal: Draggable sheet that slides to full screen & displays on-screen QR Code
   void _openOfficerEventModal(CampusAnnouncement ann) {
-    const maroonColor = Color(0xFF7A0C16);
+    const maroonColor = Color(0xFF1D4ED8);
 
     showModalBottomSheet(
       context: context,
@@ -2351,7 +2096,7 @@ class _OrgWorkspaceScreenState extends State<OrgWorkspaceScreen> {
                         ],
                       ),
                       child: QrImageView(
-                        data: 'TCU-GATHER-OFFICIAL-QR-${ann.id}',
+                        data: 'GATHER-OFFICIAL-QR-${ann.id}',
                         version: QrVersions.auto,
                         size: 210.0,
                       ),
@@ -2526,7 +2271,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
 
   @override
   Widget build(BuildContext context) {
-    const maroonColor = Color(0xFF7A0C16);
+    const maroonColor = Color(0xFF1D4ED8);
 
     return Scaffold(
       appBar: AppBar(
@@ -2609,7 +2354,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                 controller: _venueCtrl,
                 decoration: const InputDecoration(
                   labelText: 'Event Venue',
-                  hintText: 'e.g. TCU Main Auditorium / Computer Lab 3',
+                  hintText: 'e.g. Main Auditorium / Computer Lab 3',
                   prefixIcon: Icon(Icons.location_on_outlined, color: maroonColor),
                   border: OutlineInputBorder(),
                 ),
@@ -2802,7 +2547,7 @@ class _FormBuilderScreenState extends State<FormBuilderScreen> {
   }
 
   void _openSaveTemplateDialog() {
-    const maroonColor = Color(0xFF7A0C16);
+    const maroonColor = Color(0xFF1D4ED8);
     final nameCtrl = TextEditingController(text: '${widget.eventTitle} Template');
 
     showDialog(
@@ -2898,7 +2643,7 @@ class _FormBuilderScreenState extends State<FormBuilderScreen> {
 
   @override
   Widget build(BuildContext context) {
-    const maroonColor = Color(0xFF7A0C16);
+    const maroonColor = Color(0xFF1D4ED8);
     const gformBg = Color(0xFFEDE7F6);
 
     return Scaffold(
@@ -3382,7 +3127,7 @@ class EventSurveyStatsScreen extends StatelessWidget {
           ],
         ),
         content: Text(
-          'Downloaded TCU_GATHER_${announcement.id}_Responses.xlsx with $count response row(s).\n\nFile saved to: Downloads/TCU_GATHER_${announcement.id}_Responses.xlsx',
+          'Downloaded GATHER_${announcement.id}_Responses.xlsx with $count response row(s).\n\nFile saved to: Downloads/GATHER_${announcement.id}_Responses.xlsx',
         ),
         actions: [
           ElevatedButton(
@@ -3432,7 +3177,7 @@ class EventSurveyStatsScreen extends StatelessWidget {
             value: ratio,
             minHeight: 8,
             backgroundColor: Colors.grey.shade200,
-            valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF7A0C16)),
+            valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF1D4ED8)),
           ),
         ),
       ],
@@ -3520,7 +3265,7 @@ class _EvaluationSurveyScreenState extends State<EvaluationSurveyScreen> {
   }
 
   Widget _buildConfirmationCard() {
-    const maroonColor = Color(0xFF7A0C16);
+    const maroonColor = Color(0xFF1D4ED8);
 
     return Card(
       elevation: 1,
@@ -3551,7 +3296,7 @@ class _EvaluationSurveyScreenState extends State<EvaluationSurveyScreen> {
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  'Attendance clearance credit has been automatically verified on your TCU Student Profile.',
+                  'Attendance clearance credit has been automatically verified on your Student Profile.',
                   style: TextStyle(fontSize: 12, color: Colors.black54),
                 ),
                 const SizedBox(height: 22),
@@ -3564,7 +3309,7 @@ class _EvaluationSurveyScreenState extends State<EvaluationSurveyScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 12),
                     ),
                     onPressed: () => Navigator.pop(context),
-                    child: const Text('Return to TCU: GATHER', style: TextStyle(fontWeight: FontWeight.bold)),
+                    child: const Text('Return to GATHER', style: TextStyle(fontWeight: FontWeight.bold)),
                   ),
                 ),
               ],
@@ -3576,7 +3321,7 @@ class _EvaluationSurveyScreenState extends State<EvaluationSurveyScreen> {
   }
 
   Widget _buildFormContent() {
-    const maroonColor = Color(0xFF7A0C16);
+    const maroonColor = Color(0xFF1D4ED8);
     const requiredRed = Color(0xFFD93025);
 
     final questions = widget.announcement.evaluationQuestions.isNotEmpty
@@ -3593,7 +3338,7 @@ class _EvaluationSurveyScreenState extends State<EvaluationSurveyScreen> {
               type: 'multiple_choice',
               options: ['Exceeded Expectations', 'Met Expectations', 'Needs Improvement'],
             ),
-            FormQuestion(title: 'Suggestions or recommendations for future TCU events', type: 'paragraph'),
+            FormQuestion(title: 'Suggestions or recommendations for future campus events', type: 'paragraph'),
           ];
 
     return Column(
@@ -3684,7 +3429,7 @@ class _EvaluationSurveyScreenState extends State<EvaluationSurveyScreen> {
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  'Taguig City University is committed to protecting your privacy rights. In compliance with the Philippine Data Privacy Act of 2012, all responses gathered in this evaluation form will be processed strictly for attendance accreditation, student clearance, and program enhancement. Your responses will remain confidential.',
+                  'GATHER Campus is committed to protecting your privacy rights. In compliance with the Philippine Data Privacy Act of 2012, all responses gathered in this evaluation form will be processed strictly for attendance accreditation, student clearance, and program enhancement. Your responses will remain confidential.',
                   style: TextStyle(fontSize: 11.5, color: Colors.black87, height: 1.4),
                 ),
                 const SizedBox(height: 10),
@@ -3694,7 +3439,7 @@ class _EvaluationSurveyScreenState extends State<EvaluationSurveyScreen> {
                   activeColor: maroonColor,
                   value: _dataPrivacyAgreed,
                   title: const Text(
-                    'I have read, understood, and agree to the TCU Data Privacy Consent Agreement *',
+                    'I have read, understood, and agree to the Campus Data Privacy Consent Agreement *',
                     style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
                   ),
                   onChanged: (val) {

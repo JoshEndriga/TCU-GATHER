@@ -1,4 +1,4 @@
-package ph.edu.tcu.tcu_gather
+package com.tw1st.gather
 
 import io.flutter.embedding.android.FlutterActivity
 

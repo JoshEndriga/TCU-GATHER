@@ -3,7 +3,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <application
-        android:label="TCU GATHER"
+        android:label="GATHER"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
